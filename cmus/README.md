@@ -4,24 +4,6 @@ cmus
 [cmus][1] is a small, fast and powerful console music player for Unix-like operating systems.
 
 
-## docker-compose.yml
-
-```yaml
-cmus:
-  image: vimagick/cmus
-  ports:
-    - "3000:3000"
-  volumes:
-    - ./data:/etc/cmus
-    - ~/music:/root/music
-  devices:
-    - /dev/snd
-  environment:
-    - PASSWORD=secret
-  tty: yes
-  restart: unless-stopped
-```
-
 ## up and running
 
 ```bash
@@ -36,7 +18,12 @@ $ docker-compose exec cmus cmus-remote --passwd secret
 >>> set resume=true
 >>> player-play
 >>> ^D
+$ docker-compose attach cmus
+^P^Q to exit
 $ alsamixer
+<ESC> to exit
 ```
+
+> cmus-remote: password required for tcp/ip connection
 
 [1]: https://cmus.github.io/

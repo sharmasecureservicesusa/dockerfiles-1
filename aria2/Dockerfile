@@ -5,20 +5,18 @@
 FROM alpine:3
 MAINTAINER EasyPi Software Foundation
 
-ENV TOKEN 00000000-0000-0000-0000-000000000000
+RUN apk add --no-cache aria2
 
-RUN set -xe \
-    && apk add --no-cache aria2 \
-    && aria2c https://github.com/tianon/gosu/releases/download/1.12/gosu-amd64 -o /usr/local/bin/gosu \
-    && chmod +x /usr/local/bin/gosu \
-    && adduser -D aria2
+COPY ./data/etc/aria2.conf /etc/aria2/
 
-COPY aria2.conf /etc/aria2/
-VOLUME /home/aria2 /etc/aria2
-WORKDIR /home/aria2
+ENV DIR=/data
+ENV PORT=6800
+ENV TOKEN=00000000-0000-0000-0000-000000000000
 
-EXPOSE 6800
-CMD set -xe \
-    && chown -R aria2:aria2 /home/aria2 \
-    && gosu aria2 aria2c --conf-path=/etc/aria2/aria2.conf \
-                         --rpc-secret=${TOKEN}
+WORKDIR $DIR
+EXPOSE ${PORT}
+
+CMD aria2c --conf-path=/etc/aria2/aria2.conf \
+           --rpc-listen-port=${PORT} \
+           --rpc-secret=${TOKEN} \
+           --dir=${DIR}

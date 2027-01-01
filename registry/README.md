@@ -3,44 +3,6 @@ registry
 
 [Registry][1] is the Docker toolset to pack, ship, store, and deliver content.
 
-## docker-compose.yml
-
-```yaml
-registry:
-  image: registry:2
-  ports:
-    - "5000:5000"
-  volumes:
-    - /etc/docker/registry
-    - ./data:/var/lib/registry
-    - ./certs:/certs
-    - ./auth:/auth
-  environment:
-    - REGISTRY_HTTP_TLS_CERTIFICATE=/certs/domain.crt
-    - REGISTRY_HTTP_TLS_KEY=/certs/domain.key
-    - REGISTRY_AUTH=htpasswd
-    - REGISTRY_AUTH_HTPASSWD_REALM=Registry Realm
-    - REGISTRY_AUTH_HTPASSWD_PATH=/auth/htpasswd
-  restart: always
-
-frontend:
-  image: konradkleine/docker-registry-frontend:v2
-  ports:
-    - "8080:80"
-    - "8443:443"
-  links:
-    - registry
-  volume:
-    - ./certs/domain.crt:/etc/apache2/domain.crt
-    - ./certs/domain.key:/etc/apache2/domain.key
-  environment:
-    - ENV_DOCKER_REGISTRY_HOST=registry
-    - ENV_DOCKER_REGISTRY_PORT=5000
-    - ENV_DOCKER_REGISTRY_USE_SSL=1
-    - ENV_USE_SSL=yes
-  restart: always
-```
-
 ## Server Setup
 
 ```bash
@@ -55,6 +17,7 @@ proxy:
   remoteurl: https://registry-1.docker.io
   username: username
   password: password
+  ttl: 168h
 ^D
 >>> exit
 $ docker-compose restart
@@ -99,6 +62,10 @@ $ curl -k -u username:password https://registry.easypi.pro:5000/v2/alpine/tags/l
 ```
 
 > :warning: Docker will connect [insecure-registries][2] via HTTPS first (ignore TLS error), then try HTTP.
+
+## Cleanup Outdated Images
+
+- https://github.com/vimagick/dockerfiles/tree/master/registry-cli
 
 ## Read More
 

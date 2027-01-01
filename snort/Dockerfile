@@ -5,7 +5,7 @@
 FROM centos:8
 MAINTAINER EasyPi Software Foundation
 
-ENV SNORT_VERSION=2.9.16.1
+ENV SNORT_VERSION=2.9.18
 ENV SNORT_URL=https://www.snort.org/downloads/snort/snort-${SNORT_VERSION}-1.centos8.x86_64.rpm
 ENV RULES_URL=https://www.snort.org/downloads/community/community-rules.tar.gz
 
@@ -23,7 +23,7 @@ RUN set -xe \
                 /usr/local/lib/snort_dynamicrules \
     && ln -s /usr/lib64/libdnet.so.1 /usr/local/lib/libdnet.1 \
     && curl -sSL https://bootstrap.pypa.io/get-pip.py | python \
-    && pip install idstools \
+    && pip install --no-cache-dir idstools \
     && yum clean all
 
 COPY data/snort.conf /etc/snort/snort.conf

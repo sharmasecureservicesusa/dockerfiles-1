@@ -1,9 +1,7 @@
-version: "3.8"
-
 services:
 
   webdis:
-    image: vimagick/webdis
+    image: easypi/webdis
     ports:
       - "7379:7379"
     volumes:
@@ -13,7 +11,7 @@ services:
     restart: unless-stopped
 
   redis:
-    image: redis:alpine
+    image: redis:8-alpine
     command: --save 900 1
     ports:
       - "127.0.0.1:6379:6379"

@@ -1,0 +1,32 @@
+#
+# See: https://github.com/fatedier/frp/blob/dev/conf/frps_full_example.toml
+#
+
+bindAddr = "0.0.0.0"
+bindPort = 7000
+kcpBindPort = 7000
+
+transport.maxPoolCount = 10
+
+webServer.addr = "127.0.0.1"
+webServer.port = 7500
+webServer.user = "admin"
+webServer.password = "admin"
+
+auth.method = "token"
+auth.token = "12345678"
+
+metricsServer.addr = "0.0.0.0"
+metricsServer.port = 7501
+metricsServer.user = "monitor"
+metricsServer.password = "hackme"
+
+log.to = "/opt/frp/log/frps.log"
+log.level = "info"
+log.maxDays = 3
+log.disablePrintColor = true
+
+allowPorts = [
+  { single = 2222 },
+  { start = 20000, end = 20100 }
+]

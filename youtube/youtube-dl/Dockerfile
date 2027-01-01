@@ -2,18 +2,16 @@
 # Dockerfile for youtube-dl
 #
 
-FROM python:3.9-alpine
-MAINTAINER kev <noreply@easypi.pro>
+FROM python:3-alpine
+MAINTAINER EasyPi Software Foundation
 
 RUN set -xe \
     && apk add --no-cache ca-certificates \
                           ffmpeg \
                           openssl \
                           aria2 \
-    && pip3 install youtube-dl
-
-# Try to run it so we know it works
-RUN youtube-dl --version
+    && pip3 install --no-cache-dir youtube-dl \
+    && youtube-dl --version
 
 WORKDIR /data
 

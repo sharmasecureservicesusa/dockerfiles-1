@@ -1,0 +1,3 @@
+connector.name=gsheets
+credentials-path=/usr/lib/trino/etc/catalog/gsheets.json
+metadata-sheet-id=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx

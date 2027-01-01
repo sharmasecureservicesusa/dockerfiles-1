@@ -2,20 +2,28 @@
 # Dockerfile for frp
 #
 
-FROM alpine:3
+FROM alpine:3.25
 MAINTAINER EasyPi Software Foundation
 
-ENV FRP_VERSION=0.36.2
-ENV FRP_FILE=frp_${FRP_VERSION}_linux_amd64.tar.gz
-ENV FRP_URL=https://github.com/fatedier/frp/releases/download/v${FRP_VERSION}/${FRP_FILE}
+ARG TARGETPLATFORM
+ARG FRP_VERSION
 
-WORKDIR /opt/frp
+ENV FRP_HOME=/opt/frp
+ENV PATH="${FRP_HOME}/bin:${PATH}"
+
+WORKDIR ${FRP_HOME}
 
 RUN set -xe \
+    && FRP_ARCH=$(echo $TARGETPLATFORM | sed -e 's@linux/@@') \
+    && FRP_FILE=frp_${FRP_VERSION}_linux_${FRP_ARCH}.tar.gz \
+    && FRP_URL=https://github.com/fatedier/frp/releases/download/v${FRP_VERSION}/${FRP_FILE} \
     && apk add --no-cache curl tar \
-    && curl -sSL $FRP_URL | tar xz --strip 1 \
+    && mkdir -p bin etc \
+    && curl -sSL ${FRP_URL} | tar xz --strip 1 -C bin \
+    && frps --version \
+    && frpc --version \
     && apk del curl tar
 
 EXPOSE 7000/tcp 7000/udp 7500/tcp
 
-CMD ["./frps", "-c", "frps.ini"]
+CMD ["frps", "-c", "./etc/frps.toml"]

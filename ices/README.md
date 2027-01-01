@@ -19,21 +19,23 @@ docker-compose.yml
 ------------------
 
 ```yaml
-ices:
-  image: easypi/ices-arm
-  volumes:
-    - ./data:/etc/ices
-  devices:
-    - /dev/snd
-  links:
-    - icecast
-  restart: always
+services:
 
-icecast:
-  image: easypi/icecast-arm
-  ports:
-    - "8000:8000"
-  restart: always
+  ices:
+    image: easypi/ices
+    volumes:
+      - ./data:/etc/ices
+    devices:
+      - /dev/snd
+    depends_on:
+      - icecast
+    restart: unless-stopped
+  
+  icecast:
+    image: easypi/icecast
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
 ```
 
 ices.xml

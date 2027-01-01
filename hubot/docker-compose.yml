@@ -1,10 +1,20 @@
-hubot:
-  image: vimagick/hubot
-  ports:
-    - "8080:8080"
-  volumes:
-    - ./data:/home/hubot/scripts
-  environment:
-    - HUBOT_SLACK_TOKEN=xoxb-xxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxx
-    - HUBOT_AUTH_ADMIN=UXXXXXXXX
-  restart: unless-stopped
+services:
+
+  hubot:
+    image: easypi/hubot
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data/hubot:/home/hubot/scripts
+    environment:
+      - HUBOT_SLACK_TOKEN=xoxb-xxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxx
+      - HUBOT_AUTH_ADMIN=UXXXXXXXX
+      - REDIS_URL=redis://redis:6379
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
+    volumes:
+      - ./data/redis:/data
+    restart: unless-stopped

@@ -1,11 +1,12 @@
 [Unit]
 Description=frp client
-After=network.target
+After=network-online.target
 
 [Service]
-User=nobody
-ExecStart=/usr/local/bin/frpc -c /etc/frp/frpc.ini
-ExecReload=/usr/local/bin/frpc reload -c /etc/frp/frpc.ini
+DynamicUser=yes
+ExecStart=/usr/local/bin/frpc -c /etc/frp/frpc.toml
+ExecReload=/usr/local/bin/frpc reload -c /etc/frp/frpc.toml
+LogsDirectory=frp
 LimitNOFILE=65536
 RestartSec=5
 Restart=always

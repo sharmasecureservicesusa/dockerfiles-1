@@ -10,6 +10,7 @@ socket = l:TCP_NODELAY=1
 socket = r:TCP_NODELAY=1
 cert = /etc/stunnel/stunnel.pem
 client = ${CLIENT:-no}
+include = /etc/stunnel/conf.d
 
 [${SERVICE}]
 accept = ${ACCEPT}
@@ -18,7 +19,7 @@ _EOF_
 
 if ! [ -f stunnel.pem ]
 then
-    openssl req -x509 -nodes -newkey rsa:2048 -days 3650 -subj '/CN=stunnel' \
+    libressl req -x509 -nodes -newkey rsa:2048 -days 3650 -subj '/CN=stunnel' \
                 -keyout stunnel.pem -out stunnel.pem
     chmod 600 stunnel.pem
 fi

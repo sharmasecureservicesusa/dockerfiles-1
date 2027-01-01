@@ -1,8 +1,9 @@
-gogs:
-  image: gogs/gogs
-  ports:
-    - "2222:22"
-    - "3000:3000"
-  volumes:
-    - ./data:/data
-  restart: always
+services:
+  gogs:
+    image: gogs/gogs:0.14
+    ports:
+      - "2222:22"
+      - "3000:3000"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

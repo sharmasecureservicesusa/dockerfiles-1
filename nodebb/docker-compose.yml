@@ -1,20 +1,19 @@
-nodebb:
-  image: vimagick/nodebb
-  ports:
-    - "4567:4567"
-  links:
-    - redis
-  volumes:
-    - ./data:/var/lib/nodebb
-    - /usr/src/nodebb/build
-    - /usr/src/nodebb/node_modules
-    - /usr/src/nodebb/public/uploads
-  restart: always
+services:
 
-redis:
-  image: redis:alpine
-  ports:
-    - "127.0.0.1:6379:6379"
-  volumes:
-    - ./data:/data
-  restart: always
+  nodebb:
+    image: ghcr.io/nodebb/nodebb:4.13.2
+    ports:
+      - '4567:4567'
+    volumes:
+      - ./data/nodebb:/opt/config
+      - ./data/nodebb/setup.json:/usr/src/app/setup.json
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  redis:
+    image: redis:8.8-alpine
+    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
+    volumes:
+      - ./data/redis:/data
+    restart: unless-stopped

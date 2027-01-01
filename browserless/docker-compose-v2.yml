@@ -1,0 +1,20 @@
+#
+# https://docs.browserless.io/Docker/docker
+#
+
+services:
+  browserless:
+    image: ghcr.io/browserless/chromium:v2.30.1
+    ports:
+      - "3000:3000"
+    environment:
+      - TOKEN=1234567890
+      - CONCURRENT=10
+      - TIMEOUT=30000
+      - QUEUED=10
+      - CORS=true
+      - HEALTH=true
+      - MAX_CPU_PERCENT=80
+      - MAX_MEMORY_PERCENT=80
+      # DEBUG=-*
+    restart: unless-stopped

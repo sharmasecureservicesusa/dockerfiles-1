@@ -2,20 +2,32 @@
 # Dockerfile for privoxy
 #
 
-FROM alpine
-MAINTAINER kev <noreply@easypi.pro>
+FROM alpine:3.24
+MAINTAINER EasyPi Software Foundation
+
+ARG TARGETPLATFORM
+ARG PRIVOXY_VERSION
+ARG GOSU_VERSION=1.19
 
 RUN set -xe \
-    && apk add -U curl privoxy \
-    && curl -sSL https://github.com/tianon/gosu/releases/download/1.9/gosu-amd64 > /usr/sbin/gosu \
+    && echo ${TARGETPLATFORM} \
+    && GOSU_ARCH=$(echo $TARGETPLATFORM | sed -e 's@linux/@@' \
+                                              -e 's@amd64@amd64@' \
+                                              -e 's@arm64@arm64@' \
+                                              -e 's@arm/v7@armhf@') \
+    && apk add --no-cache curl privoxy \
+    && curl -sSL https://github.com/tianon/gosu/releases/download/${GOSU_VERSION}/gosu-${GOSU_ARCH} > /usr/sbin/gosu \
     && chmod +x /usr/sbin/gosu \
-    && apk del curl \
-    && rm -rf /var/cache/apk/*
+    && apk del curl
 
-RUN sed -i -e '/^listen-address/s/127.0.0.1/0.0.0.0/' \
+WORKDIR /etc/privoxy
+
+RUN set -xe \
+    && for cfg in *.new; do touch ${cfg%.new}; done \
+    && sed -e '/^listen-address/s/127.0.0.1/0.0.0.0/' \
            -e '/^accept-intercepted-requests/s/0/1/' \
            -e '/^enforce-blocks/s/0/1/' \
-           -e '/^#debug/s/#//' /etc/privoxy/config
+           -e '/^#debug/s/#//' config.new > config
 
 VOLUME /etc/privoxy
 

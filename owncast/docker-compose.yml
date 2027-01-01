@@ -1,11 +1,10 @@
-version: "3.8"
 services:
   owncast:
-    image: gabekangas/owncast
-    command: /app/owncast --configFile=/data/config.yaml --database=/data/chat.db
+    image: owncast/owncast:0.2.4
+    command: /app/owncast
     ports:
       - "1935:1935"
       - "8080:8080"
     volumes:
-      - ./data:/data
+      - ./data:/app/data
     restart: unless-stopped

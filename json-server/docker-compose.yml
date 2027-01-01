@@ -1,8 +1,10 @@
-json-server:
-  image: vimagick/json-server
-  command: -H 0.0.0.0 -p 3000 -w db.json
-  ports:
-    - "3000:3000"
-  volumes:
-    - ./data:/data
-  restart: always
+services:
+  json-server:
+    image: easypi/json-server
+    command: -h 0.0.0.0 -p 3000 -s ./public db.json
+    init: true
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

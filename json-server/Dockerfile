@@ -2,15 +2,17 @@
 # Dockerfile for json-server
 #
 
-FROM alpine
-MAINTAINER kev <noreply@easypi.pro>
+FROM alpine:3.24
+MAINTAINER EasyPi Software Foundation
 
-WORKDIR /data
+ARG JSON_SERVER_VERSION=latest
 
 RUN set -xe \
-    && apk add --no-cache nodejs nodejs-npm \
-    && npm install -g json-server \
+    && apk add --no-cache nodejs npm \
+    && npm install -g json-server@${JSON_SERVER_VERSION} \
     && rm -rf /tmp/npm* /var/cache/apk/*
+
+WORKDIR /data
 
 EXPOSE 3000
 

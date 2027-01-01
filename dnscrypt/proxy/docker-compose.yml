@@ -1,0 +1,10 @@
+services:
+  dnscrypt-proxy:
+    image: easypi/dnscrypt-proxy
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+    volumes:
+      - ./data/etc:/etc/dnscrypt-proxy
+      - ./data/log:/var/log/dnscrypt-proxy
+    restart: unless-stopped

@@ -1,7 +1,7 @@
-tftpd:
-  image: vimagick/tftpd
-  ports:
-    - "69:69/udp"
-  volumes:
-    - ./data:/tftpboot
-  restart: unless-stopped
+services:
+  tftpd:
+    image: easypi/tftpd
+    volumes:
+      - ./data:/data
+    network_mode: host
+    restart: unless-stopped

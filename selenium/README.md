@@ -1,6 +1,8 @@
 selenium
 ========
 
+![](https://www.perfecto.io/sites/default/files/image/2021-10/components.png)
+
 [Selenium][1] is an umbrella project for a range of tools and libraries that enable
 and support the automation of web browsers.
 
@@ -8,73 +10,21 @@ Watch [this][2] video to get started.
 
 ## Server
 
-docker-compose.yml
-
-```yaml
-firefox:
-  image: selenium/standalone-firefox-debug
-  ports:
-    - "4444:4444"
-    - "5900:5900"
-  environment:
-    - JAVA_OPTS=-Xmx512m
-  restart: always
-```
-
-docker-compose-grid.yml
-
-```yaml
-hub:
-  image: selenium/hub
-  container_name: hub
-  ports:
-    - "4444:4444"
-  environment:
-    - GRID_TIMEOUT=60
-    - GRID_BROWSER_TIMEOUT=30
-  restart: always
-
-chrome:
-  image: selenium/node-chrome
-  container_name: chrome
-  ports:
-    - "5555"
-  links:
-    - hub
-  restart: always
-
-firefox:
-  image: selenium/node-firefox
-  container_name: firefox
-  ports:
-    - "5555"
-  links:
-    - hub
-  restart: always
-```
-
-> Access grid console at <http://127.0.0.1:4444/grid/console>
-
-docker-compose-node.yml
-
-```yaml
-firefox:
-  image: selenium/node-firefox
-  ports:
-    - "5555:5555"
-    - "5900:5900"
-  environment:
-    - JAVA_OPTS=-Xmx512m
-    - NODE_MAX_INSTANCES=2
-    - NODE_MAX_SESSION=2
-    - SE_OPTS=-host 5.6.7.8 -port 5555
-    - HUB_PORT_4444_TCP_ADDR=1.2.3.4
-    - HUB_PORT_4444_TCP_PORT=4444
-  restart: always
-```
-
 ```bash
+$ cat /etc/docker/daemon.json
+  {
+    "default-ulimits": {
+      "nofile": {
+        "Name": "nofile",
+        "Soft": 32768,
+        "Hard": 32768
+      }
+    },
+    "live-restore": true
+  }
+$ systemctl reload docker
 $ docker-compose up -d
+$ curl http://127.0.0.1:4444/
 ```
 
 > Another way to start selenium server:
@@ -85,13 +35,24 @@ $ selenium-standalone install
 $ selenium-standalone start
 ```
 
+> To kill long-lived sessions:
+
+```bash
+ENDPOINT=127.0.0.1:4444
+MAX_AGE=$((3*60)) # 3 minutes
+
+curl -s "http://${ENDPOINT}/status" |
+  jq -r --arg age ${MAX_AGE} '.value.nodes[].slots[]|select(.session and (.session.start|sub("\\..*Z";"Z")|fromdateiso8601 < now-($age|tonumber))).session.sessionId' |
+    xargs -r -t -I {} curl -w '\n' -X DELETE "http://${ENDPOINT}/session/{}"
+```
+
 ## Client
 
 baidu-search.py
 
 ```python
 from selenium import webdriver
-from selenium.webdriver.common.desired_capabilities import DesiredCapabilities
+from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.proxy import Proxy, ProxyType
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -103,20 +64,20 @@ proxy = Proxy({
     'sslProxy': '1.2.3.4:8080',
 })
 
-capabilities = DesiredCapabilities.CHROME
-proxy.add_to_capabilities(capabilities)
+options = Options()
+options.set_capability('proxy', proxy.to_capabilities())
 
 driver = webdriver.Remote(
     command_executor='http://127.0.0.1:4444/wd/hub',
-    desired_capabilities=capabilities
+    options=options
 )
 
 driver.get('http://www.baidu.com/')
-driver.find_element_by_id('kw').send_keys('ip')
-driver.find_element_by_id('su').click()
+driver.find_element(By.ID, 'kw').send_keys('ip')
+driver.find_element(By.ID, 'su').click()
 
 WebDriverWait(driver, 10).until(
-    EC.presence_of_element_located((By.CLASS_NAME, 'nums_text'))
+    EC.presence_of_element_located((By.ID, 'content_left'))
 )
 
 driver.save_screenshot('baidu.png')
@@ -154,7 +115,8 @@ driver.quit();
 
 ```bash
 # VNC
-$ open vnc://:secret@127.0.0.1:5900
+$ open vnc://127.0.0.1:5900
+$ open http://127.0.0.1:7900
 
 # PYTHON
 $ pip3 install selenium

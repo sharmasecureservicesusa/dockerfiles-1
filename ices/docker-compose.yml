@@ -1,15 +1,17 @@
-ices:
-  image: vimagick/ices
-  volumes:
-    - ./data:/etc/ices
-  devices:
-    - /dev/snd
-  links:
-    - icecast
-  restart: always
+services:
 
-icecast:
-  image: vimagick/icecast
-  ports:
-    - "8000:8000"
-  restart: always
+  ices:
+    image: easypi/ices
+    volumes:
+      - ./data:/etc/ices
+    devices:
+      - /dev/snd
+    depends_on:
+      - icecast
+    restart: unless-stopped
+  
+  icecast:
+    image: easypi/icecast
+    ports:
+      - "8000:8000"
+    restart: unless-stopped

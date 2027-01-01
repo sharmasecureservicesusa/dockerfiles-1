@@ -1,0 +1,8 @@
+services:
+  microsocks:
+    image: easypi/microsocks
+    ports:
+      - "1080:1080"
+    sysctls:
+      - net.ipv6.bindv6only=0
+    restart: unless-stopped

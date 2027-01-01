@@ -1,0 +1,13 @@
+services:
+- listeners:
+  - type: tcp
+    address: "[::]:8388"
+  - type: udp
+    address: "[::]:8388"
+  keys:
+  - id: foo
+    cipher: chacha20-ietf-poly1305
+    secret: Huxe3miere3a
+  - id: bar
+    cipher: chacha20-ietf-poly1305
+    secret: Ahghaexoh3ae

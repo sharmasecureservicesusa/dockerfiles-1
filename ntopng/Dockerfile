@@ -1,17 +1,17 @@
 #
-# Dockerfile for ntopng
+# Dockerfile for ntopng (deprecated, use the official ntopng image instead)
 #
 
-FROM ubuntu:20.04
+FROM ubuntu:22.04
 MAINTAINER EasyPi Software Foundation
 
 RUN set -xe \
     && apt update \
     && apt install -y curl gnupg libjson-c3 \
-    && curl -sSL http://packages.ntop.org/apt-stable/ntop.key | apt-key add - \
+    && curl -sSL https://packages.ntop.org/apt-stable/ntop.key | apt-key add - \
     && { \
-         echo "deb http://packages.ntop.org/apt/20.04/ x64/"; \
-         echo "deb http://packages.ntop.org/apt/20.04/ all/"; \
+         echo "deb https://packages.ntop.org/apt-stable/22.04/ x64/"; \
+         echo "deb https://packages.ntop.org/apt-stable/22.04/ all/"; \
        } > /etc/apt/sources.list.d/ntop.list \
     && apt update \
     && apt install -y ntopng \

@@ -1,10 +1,10 @@
-version: "3.8"
 services:
   v4l2rtspserver:
-    image: mpromonet/v4l2rtspserver
-    command: -v -P554 -H640 -W480 -F5 -ulive
+    image: mpromonet/v4l2rtspserver:v0.3.11
+    command: -v -c -P554 -G960x540x15 -ulive /dev/video0
     ports:
       - "554:554"
     devices:
       - /dev/video0
+    privileged: true
     restart: unless-stopped
